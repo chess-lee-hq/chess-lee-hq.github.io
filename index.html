@@ -547,6 +547,24 @@
   .award-year{font-family:"Poppins",sans-serif; font-weight:700; color:var(--red); margin-right:8px;}
   @media(max-width:900px){ .recap-grid{grid-template-columns:1fr; gap:40px;} }
 
+  /* ---------------- BUILT BY ME (side projects, under skills/awards) ---------------- */
+  .built{padding-top:70px; margin-top:70px; border-top:1px solid var(--line);}
+  .built-head{display:flex; align-items:baseline; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:26px;}
+  .built-head .side-h{margin-bottom:0;}
+  .built-sub{font-size:13px; color:var(--gray);}
+  .built-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:0 40px;}
+  .built-card{display:flex; flex-direction:column; gap:6px; padding:20px 0 22px; border-bottom:1px dashed var(--line); color:var(--ink); transition:color .25s var(--ease);}
+  .built-top{display:flex; align-items:baseline; justify-content:space-between; gap:12px;}
+  .built-name{font-family:"Poppins",sans-serif; font-weight:600; font-size:17px; letter-spacing:-.005em;}
+  .built-tag{font-family:"Poppins",sans-serif; font-size:10.5px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--gray); white-space:nowrap;}
+  .built-desc{font-size:13.5px; color:var(--gray); line-height:1.6; word-break:keep-all;}
+  .built-arrow{display:inline-block; transition:transform .3s var(--ease);}
+  a.built-card:hover{color:var(--red);}
+  a.built-card:hover .built-arrow{transform:translate(3px,-3px);}
+  .built-card.more{color:var(--gray);}
+  .built-card.more .built-name{font-weight:500; font-style:italic;}
+  @media(max-width:900px){ .built-grid{grid-template-columns:1fr;} }
+
   /* ---------------- STATEMENT ---------------- */
   #statement{
     background:var(--bg-soft);
@@ -1402,7 +1420,7 @@
         <div class="proj-main">
           <div class="proj-thumb" style="background:url('images/11_cover.jpg') center/cover no-repeat;"></div>
           <div class="proj-info">
-            <div class="proj-title">산타토익 겨울 캠페인. <a class="proj-link-badge" href="https://m.blog.naver.com/runlab/222197005362" target="_blank" rel="noopener noreferrer" title="https://m.blog.naver.com/runlab/222197005362" onclick="event.stopPropagation()">뤼이드 광고</a></div>
+            <div class="proj-title">산타토익 겨울 캠페인. <a class="proj-link-badge" href="https://m.blog.naver.com/runlab/222197005362" target="_blank" rel="noopener noreferrer" title="https://m.blog.naver.com/runlab/222197005362" onclick="event.stopPropagation()">뤼이드 광고</a> <a class="proj-link-badge" href="https://www.youtube.com/@%EC%98%81%EB%81%8C%EC%B7%A8%EC%97%85/videos" target="_blank" rel="noopener noreferrer" title="https://www.youtube.com/@%EC%98%81%EB%81%8C%EC%B7%A8%EC%97%85/videos" onclick="event.stopPropagation()">영끌취업</a></div>
             <div class="proj-meta">뤼이드(산타토익) / 2020–21</div>
           </div>
           <div class="proj-arrow">↗</div>
@@ -2693,6 +2711,43 @@
           <li><span class="award-year">2018</span>Webby Awards (큐브무비)</li>
           <li><span class="award-year">2025</span>MTN 광고페스티벌 - AI/TECH 부문 최우수상 수상</li>
         </ul>
+      </div>
+    </div>
+
+    <div class="built reveal">
+      <div class="built-head">
+        <div class="side-h">Built by me</div>
+        <p class="built-sub">바이브코딩으로 직접 기획하고 만든 프로그램과 사이트</p>
+      </div>
+      <div class="built-grid">
+        <a class="built-card" href="https://github.com/chess-lee-hq/mac-apps" target="_blank" rel="noopener noreferrer">
+          <div class="built-top"><span class="built-name">AutoWorkspace <span class="built-arrow">&#8599;</span></span><span class="built-tag">Mac App</span></div>
+          <p class="built-desc">오토워크스페이스 — 창 배치를 프리셋으로 저장해 두고, 클릭 한 번이나 모니터 연결만으로 복원하는 맥 메뉴바 앱</p>
+        </a>
+        <a class="built-card" href="https://github.com/chess-lee-hq/mac-apps" target="_blank" rel="noopener noreferrer">
+          <div class="built-top"><span class="built-name">OneWindowDock <span class="built-arrow">&#8599;</span></span><span class="built-tag">Mac App</span></div>
+          <p class="built-desc">원윈도우독 — 맥북 화면엔 지금 쓰는 창 하나만 두고, 나머지는 가장자리 막대에 숨기는 맥 메뉴바 앱</p>
+        </a>
+        <a class="built-card" href="https://chromewebstore.google.com/detail/auto-tab-group-router/ccipbbplpacmpcpmklcbhhbkaofkelmm" target="_blank" rel="noopener noreferrer">
+          <div class="built-top"><span class="built-name">Auto Tab Group Router <span class="built-arrow">&#8599;</span></span><span class="built-tag">Chrome Extension</span></div>
+          <p class="built-desc">오토탭그룹라우터 — 정해둔 규칙에 맞는 URL을 원하는 크롬 탭 그룹으로 자동 분류</p>
+        </a>
+        <a class="built-card" href="https://saiary.vercel.app/diary" target="_blank" rel="noopener noreferrer">
+          <div class="built-top"><span class="built-name">saiary <span class="built-arrow">&#8599;</span></span><span class="built-tag">Web</span></div>
+          <p class="built-desc">사이어리 — 사우나만 보이는 지도 위에 다녀온 곳을 체크해 가는 사우나 기록장</p>
+        </a>
+        <a class="built-card" href="https://github.com/chess-lee-hq/manga-translator" target="_blank" rel="noopener noreferrer">
+          <div class="built-top"><span class="built-name">Manga Translator <span class="built-arrow">&#8599;</span></span><span class="built-tag">GitHub</span></div>
+          <p class="built-desc">일본만화 번역기 — 일본 만화의 말풍선을 찾아 한국어로 바로 번역해 보여주는 뷰어</p>
+        </a>
+        <a class="built-card" href="https://nugudora.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <div class="built-top"><span class="built-name">nugudora <span class="built-arrow">&#8599;</span></span><span class="built-tag">Web</span></div>
+          <p class="built-desc">누구도라 — 보던 회차까지만, 스포일러 없이 등장인물 관계를 보여주는 관계도</p>
+        </a>
+        <div class="built-card more">
+          <div class="built-top"><span class="built-name">And more in the works</span></div>
+          <p class="built-desc">다음 프로젝트를 만드는 중입니다.</p>
+        </div>
       </div>
     </div>
   </div>
