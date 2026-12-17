@@ -362,23 +362,23 @@
     transition:background .3s;
   }
   .company-list .proj-row:first-child{border-top:1px solid var(--line);}
-  .proj-row:hover, .proj-row.focus{background:rgba(224,43,32,0.04);}
+  .proj-row:hover{background:rgba(224,43,32,0.04);}
   .proj-main{
     display:flex; align-items:center; gap:20px; padding:16px 0;
     transition:padding-left .3s var(--ease);
   }
-  .proj-row:hover .proj-main, .proj-row.focus .proj-main{padding-left:10px;}
+  .proj-row:hover .proj-main, .proj-row.open .proj-main{padding-left:10px;}
   .proj-thumb{
     width:60px; height:60px; border-radius:4px; flex-shrink:0;
     transition:transform .4s var(--ease);
   }
-  .proj-row:hover .proj-thumb, .proj-row.focus .proj-thumb{transform:scale(1.08);}
+  .proj-row:hover .proj-thumb, .proj-row.open .proj-thumb{transform:scale(1.08);}
   .proj-info{flex:1; min-width:0;}
   .proj-title{
     display:inline-flex; align-items:center; flex-wrap:wrap; gap:7px;
     font-size:15px; font-weight:700; line-height:1.35; transition:font-size .3s var(--ease);
   }
-  .proj-row:hover .proj-title, .proj-row.focus .proj-title{font-size:16px;}
+  .proj-row:hover .proj-title, .proj-row.open .proj-title{font-size:16px;}
   .proj-link-badge{
     display:inline-flex; align-items:center; flex-shrink:0; cursor:pointer;
     font-family:"Poppins",sans-serif; font-size:10.5px; font-weight:700; letter-spacing:.02em;
@@ -388,7 +388,20 @@
   .proj-link-badge:hover{background:var(--red); color:var(--white);}
   .proj-meta{font-family:"Poppins",sans-serif; font-size:11.5px; color:var(--gray); margin-top:5px; letter-spacing:.02em;}
   .proj-arrow{font-size:15px; color:var(--gray); flex-shrink:0; transition:transform .3s var(--ease), color .3s;}
-  .proj-row:hover .proj-arrow, .proj-row.focus .proj-arrow{transform:translateX(4px) rotate(45deg); color:var(--ink);}
+  /* hover only hints that the row opens on click: the arrow turns to point down and a small
+     VIEW cue fades in. When open, the arrow points up and the cue reads CLOSE. */
+  .proj-row:hover .proj-arrow{transform:rotate(90deg); color:var(--red);}
+  .proj-row.open .proj-arrow{transform:rotate(-45deg); color:var(--red);}
+  .proj-hint{
+    font-family:"Poppins",sans-serif; font-size:10px; font-weight:700; letter-spacing:.12em;
+    color:var(--red); flex-shrink:0; opacity:0; transform:translateX(6px);
+    transition:opacity .25s var(--ease), transform .25s var(--ease);
+  }
+  .proj-hint::after{content:"VIEW";}
+  .proj-row.open .proj-hint::after{content:"CLOSE";}
+  .proj-row:hover .proj-hint, .proj-row.open .proj-hint{opacity:1; transform:none;}
+  .proj-row.open{background:rgba(224,43,32,0.04);}
+  .proj-row.open .proj-detail{cursor:auto;}
   .proj-detail{
     max-height:0; opacity:0; overflow:hidden;
     padding-left:80px; padding-right:64px;
@@ -398,8 +411,7 @@
        finishes opening, instead of popping in before the space for it exists. */
     transition:max-height .85s cubic-bezier(.4,0,.2,1), opacity .7s cubic-bezier(.4,0,.2,1) .08s, padding-bottom .85s cubic-bezier(.4,0,.2,1);
   }
-  .proj-row:hover .proj-detail, .proj-row.focus .proj-detail{max-height:1050px; opacity:1; padding-bottom:24px;}
-  /* keyboard users have no hover: Enter/Space toggles .open, which must work at every width */
+  /* the panel opens only on click (or Enter/Space): .open is set by JS at every width */
   .proj-row.open .proj-detail{max-height:1050px; opacity:1; padding-bottom:24px;}
   .proj-row:focus-visible{outline:2px solid var(--red); outline-offset:-2px;}
   .proj-detail .rl{font-family:"Poppins",sans-serif; font-size:11px; color:var(--gray); margin:0 0 14px; letter-spacing:.02em;}
@@ -417,7 +429,7 @@
   .dt-list li:last-child{margin-bottom:0;}
   .dt-list li::before{content:"–"; position:absolute; left:0; top:0; color:var(--gray);}
   @media(max-width:1240px){
-    .proj-row:hover .proj-detail, .proj-row.focus .proj-detail{max-height:1300px;}
+    .proj-row.open .proj-detail{max-height:1300px;}
   }
   @media(max-width:900px){
     .company-inner{flex-direction:column; gap:26px;}
@@ -431,11 +443,12 @@
       padding-left:0; padding-right:0; padding-bottom:0;
       transition:opacity .3s var(--ease);
     }
-    .proj-row:hover .proj-detail, .proj-row.focus .proj-detail{max-height:0; opacity:0; padding-bottom:0;}  /* sticky hover/focus on touch must not open it */
     .proj-row.open .proj-detail{max-height:none; opacity:1; overflow:visible; padding-bottom:16px;}
-    .proj-row:hover .proj-main, .proj-row.focus .proj-main{padding-left:0;}
+    .proj-row:hover .proj-main, .proj-row.open .proj-main{padding-left:0;}
     .proj-arrow{transition:transform .3s var(--ease);}
-    .proj-row.open .proj-arrow{transform:rotate(90deg);}
+    .proj-row:hover .proj-arrow{transform:none; color:var(--gray);}   /* touch: no sticky-hover hint */
+    .proj-row.open .proj-arrow{transform:rotate(90deg); color:var(--gray);}
+    .proj-hint{display:none;}
   }
 
   .dt-img-slot{
@@ -3370,17 +3383,19 @@
     });
   })();
 
-  // ---------------- project rows: tap-to-open on touch layouts, auto-centre on hover on desktop ----------------
+  // ---------------- project rows: open on click/tap (hover only hints) ----------------
+  // 2026.12.17: the desktop used to open a row on hover and then scroll it into place, which kept
+  // fighting the mouse wheel (rows flickering open/shut while scrolling). Now a row opens only when
+  // clicked, so nothing ever moves under a resting cursor.
   (function(){
     const rows = Array.from(document.querySelectorAll('.proj-row'));
     if(!rows.length) return;
     const nav = document.getElementById('nav');
     const touchLayout = window.matchMedia('(max-width:900px)');
-    const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     // paint the wide image in the first time a panel is opened (it is held in data-bg so the
-    // browser does not fetch all 41 of them on page load)
+    // browser does not fetch all of them on page load)
     function loadWide(row){
       const slot = row.querySelector('.dt-img-slot[data-bg]');
       if(!slot) return;
@@ -3388,126 +3403,83 @@
       slot.removeAttribute('data-bg');
     }
 
-    // --- touch layout: the row is closed until tapped ---
+    // small VIEW / CLOSE cue next to the arrow (text comes from CSS)
     rows.forEach(row => {
-      row.addEventListener('click', (e) => {
-        if(!touchLayout.matches) return;                  // desktop keeps pure hover
-        if(e.target.closest('a, button')) return;          // link badges / 카피 전문 보기 keep their own behaviour
-        toggle(row);
-      });
-      // keyboard: the row is a role="button", so Enter and Space must open it — there is no hover
-      row.addEventListener('keydown', (e) => {
-        if(e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
-        if(e.target.closest('a, button')) return;         // let links and the copy button act normally
-        e.preventDefault();                                // Space would otherwise scroll the page
-        toggle(row);
-      });
+      const arrow = row.querySelector('.proj-arrow');
+      if(arrow && !row.querySelector('.proj-hint')){
+        const hint = document.createElement('span');
+        hint.className = 'proj-hint';
+        hint.setAttribute('aria-hidden', 'true');
+        arrow.parentNode.insertBefore(hint, arrow);
+      }
     });
 
-    function toggle(row){
-      const open = !row.classList.contains('open');
+    function setOpen(row, open){
       row.classList.toggle('open', open);
       row.setAttribute('aria-expanded', open ? 'true' : 'false');
       if(open) loadWide(row);
     }
 
-    // --- desktop: park the row that just expanded in the same spot every time, so the panel never
-    // opens half-off the bottom of the screen and forces a manual scroll ---
-    let hoverTimer = null;
-    let suppressUntil = 0;
-    let animId = 0;
-    let px = 0, py = 0;                                   // last known cursor position
-    window.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; }, { passive:true });
-
-    // the scroll slides the row out from under the cursor, which would drop :hover and snap the
-    // panel shut mid-move — so JS owns "which row is open" via .focus while that happens
-    function setFocus(row){
-      rows.forEach(r => { if(r !== row) r.classList.remove('focus'); });
-      if(row) row.classList.add('focus');
+    // desktop: one project open at a time. Rows above that close would pull the page up by their
+    // panel height, so they close instantly and the scroll is corrected in the same frame — the row
+    // you clicked stays exactly where it was under the cursor.
+    function closeOthers(row){
+      const others = rows.filter(r => r !== row && r.classList.contains('open'));
+      if(!others.length) return;
+      const before = row.getBoundingClientRect().top;
+      others.forEach(r => {
+        const d = r.querySelector('.proj-detail');
+        if(d) d.style.transition = 'none';
+        setOpen(r, false);
+      });
+      void row.offsetHeight;                                // apply the collapse now
+      const shift = row.getBoundingClientRect().top - before;
+      if(shift) window.scrollTo({ top: window.scrollY + shift, behavior: 'instant' });
+      requestAnimationFrame(() => others.forEach(r => {
+        const d = r.querySelector('.proj-detail');
+        if(d) d.style.transition = '';
+      }));
     }
 
-    // once the scroll has settled, hand control back to whatever the cursor is actually over
-    function reconcile(){
-      const el = document.elementFromPoint(px, py);
-      setFocus(el ? el.closest('.proj-row') : null);
-    }
-
-    // Bottom-align rather than centre. Centring looked right but broke when moving DOWN the list:
-    // the row you leave collapses at the same moment, so the page jumps up by that panel's height,
-    // the row you wanted lands far above the cursor, and whatever row IS under the cursor opens and
-    // repeats — an endless chain. Bottom-aligning keeps the cursor deep inside the row it opened.
-    function park(row){
-      const detail = row.querySelector('.proj-detail');
+    // after opening, if the panel would end below the screen, scroll once so it fits
+    // (or pin it under the nav when it is taller than the screen). One smooth scroll, no loop.
+    function reveal(row){
       const main = row.querySelector('.proj-main');
+      const detail = row.querySelector('.proj-detail');
       if(!detail) return;
-      // the panel is mid-animation, so measure the height it is heading for: scrollHeight ignores
-      // the max-height cap that is still transitioning
       const openH = (main ? main.offsetHeight : 0) + detail.scrollHeight + 24;
       const navH = nav ? nav.offsetHeight : 0;
       const vh = window.innerHeight;
       const topLimit = navH + 12, botLimit = vh - 12;
-      const rect0 = row.getBoundingClientRect();
+      const top = row.getBoundingClientRect().top;
+      if(top >= topLimit && top + openH <= botLimit) return;          // already fits
+      const desiredTop = openH > (botLimit - topLimit) ? topLimit : Math.max(topLimit, Math.min(top, botLimit - openH));
+      const delta = top - desiredTop;
+      if(Math.abs(delta) < 2) return;
+      window.scrollTo({ top: Math.max(0, window.scrollY + delta), behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+    }
 
-      // already fully on screen? leave it alone
-      if(rect0.top >= topLimit && rect0.top + openH <= botLimit) return;
-
-      // taller than the screen: pin it under the nav and let the reader scroll the rest,
-      // otherwise sit the panel on the bottom edge
-      const desiredTop = openH > (botLimit - topLimit) ? topLimit : botLimit - openH;
-
-      const startTop = rect0.top;
-      setFocus(row);                                       // JS owns "open" for the whole trip
-      cancelAnimationFrame(animId);
-      const started = performance.now();
-      const GLIDE = reduceMotion.matches ? 0 : 500;        // time to slide into place
-      const HOLD = 980;                                    // keep correcting until the .85s collapse above finishes
-      // ignore the mouseenter/mouseleave storm the scrolling itself causes
-      suppressUntil = started + HOLD + 160;
-
-      // Drive the row's top along a fixed path rather than easing the scroll toward a target.
-      // Chasing the target reacted only AFTER the row above collapsed and yanked the layout up,
-      // so the row shot past its mark (looking like it centred) and got pulled back down — the
-      // two-stage clunk. Snapping to the scripted position each frame cancels that shift in the
-      // same frame, so it reads as one continuous move straight to the bottom edge.
-      (function step(){
-        const now = performance.now();
-        const t = GLIDE ? Math.min(1, (now - started) / GLIDE) : 1;
-        const ease = 1 - Math.pow(1 - t, 3);
-        const wantTop = startTop + (desiredTop - startTop) * ease;
-
-        const rect = row.getBoundingClientRect();
-        let move = rect.top - wantTop;                     // >0 → row sits too low → scroll down
-        const into = py - rect.top;                        // how far into the row the cursor sits
-        // Keep the cursor inside this row (otherwise the next row steals the hover and the endless
-        // chain starts) — but only ever SHRINK the move toward zero. Clamping to a signed bound
-        // could flip the move's direction: mid-expansion the cursor sits below the row's not-yet-
-        // full height, which forced a scroll back down and produced a visible bounce.
-        if(move > 0) move = Math.min(move, Math.max(0, openH - 20 - into));
-        else if(move < 0) move = Math.max(move, Math.min(0, 10 - into));
-        window.scrollTo({ top: Math.max(0, window.scrollY + move), behavior: 'instant' });
-
-        if(now - started < HOLD){
-          animId = requestAnimationFrame(step);            // hold the row put while the panels finish animating
-        } else {
-          suppressUntil = performance.now() + 120;
-          reconcile();                                     // hand control back to the real cursor
-        }
-      })();
+    function toggle(row){
+      const open = !row.classList.contains('open');
+      if(open && !touchLayout.matches) closeOthers(row);
+      setOpen(row, open);
+      if(open && !touchLayout.matches) reveal(row);
     }
 
     rows.forEach(row => {
-      row.addEventListener('mouseenter', () => {
-        if(touchLayout.matches || !fineHover.matches) return;
-        loadWide(row);                                     // the panel is already opening on :hover
-        if(performance.now() < suppressUntil) return;
-        setFocus(row);
-        clearTimeout(hoverTimer);
-        hoverTimer = setTimeout(() => park(row), 180);     // brief hold, so passing the cursor over rows does nothing
+      row.addEventListener('click', (e) => {
+        if(e.target.closest('a, button')) return;          // link badges / 카피 전문 보기 keep their own behaviour
+        // desktop: only the header row toggles, so clicking or selecting text in an open panel
+        // does not snap it shut. Touch keeps tap-anywhere-to-close.
+        if(!touchLayout.matches && !e.target.closest('.proj-main')) return;
+        toggle(row);
       });
-      row.addEventListener('mouseleave', () => {
-        clearTimeout(hoverTimer);
-        if(performance.now() < suppressUntil) return;      // mid-scroll: the cursor "leaving" is the page moving
-        row.classList.remove('focus');
+      // keyboard: the row is a role="button", so Enter and Space open it
+      row.addEventListener('keydown', (e) => {
+        if(e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        if(e.target !== row) return;                       // let links and the copy button act normally
+        e.preventDefault();                                // Space would otherwise scroll the page
+        toggle(row);
       });
     });
   })();
