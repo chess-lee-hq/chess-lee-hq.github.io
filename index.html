@@ -667,6 +667,20 @@
   /* the trail canvas sits above everything (z-index 99999), so it would otherwise scribble across
      an open copy modal */
   body.modal-open #cursorTrail{ display:none; }
+  /* ---------------- "Click to open" bubble: follows the mouse over a closed project row
+     (desktop mouse only; hidden over link badges and once the row is open) ---------------- */
+  #projTip{
+    position:fixed; left:0; top:0; z-index:150; pointer-events:none;
+    font-family:"Poppins",sans-serif; font-size:11px; font-weight:600; letter-spacing:.04em;
+    color:var(--white); background:var(--red); padding:6px 10px; border-radius:6px; white-space:nowrap;
+    opacity:0; transition:opacity .18s var(--ease);
+  }
+  #projTip::after{
+    content:""; position:absolute; left:50%; bottom:-5px; margin-left:-5px;
+    border:5px solid transparent; border-bottom:0; border-top-color:var(--red);
+  }
+  #projTip.show{opacity:1;}
+  body.modal-open #projTip{display:none;}
 </style>
 </head>
 <body>
@@ -3888,6 +3902,27 @@
     window.addEventListener('resize', layout);
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
     layout();
+  })();
+
+  // ---------------- "Click to open" bubble above the mouse on closed project rows ----------------
+  (function(){
+    const fine = window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:901px)');
+    const tip = document.createElement('div');
+    tip.id = 'projTip';
+    tip.setAttribute('aria-hidden', 'true');
+    tip.textContent = 'Click to open';
+    document.body.appendChild(tip);
+    function hide(){ tip.classList.remove('show'); }
+    document.addEventListener('mousemove', e => {
+      if(!fine.matches){ hide(); return; }
+      const row = e.target.closest && e.target.closest('.proj-row');
+      if(!row || row.classList.contains('open') || e.target.closest('a, .proj-link-badge')){ hide(); return; }
+      tip.style.transform = 'translate(' + (e.clientX - tip.offsetWidth / 2) + 'px,' + (e.clientY - tip.offsetHeight - 14) + 'px)';
+      tip.classList.add('show');
+    }, { passive: true });
+    document.addEventListener('click', e => { if(e.target.closest && e.target.closest('.proj-row')) hide(); });
+    document.addEventListener('mouseleave', hide);
+    window.addEventListener('scroll', hide, { passive: true });
   })();
 </script>
 </body>
